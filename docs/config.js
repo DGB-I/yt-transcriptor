@@ -1,7 +1,7 @@
 // Todo lo que es fácil querer cambiar está aquí: modelo, carpetas, y el prompt.
 export const DEFAULTS = {
   model: 'gemini-3.8-flash',
-  repo: 'DGB-I/yt-transcriptor',
+  repo: 'DGB-I/yt-conocimiento',
   branch: 'main',
   folder: 'videos',
 };
@@ -29,3 +29,14 @@ export const SCHEMA = {
   },
   required: ['title', 'summary', 'key_points', 'tags', 'transcript'],
 };
+
+// README que se crea en el repo de conocimiento la primera vez que guardas algo.
+export const KNOWLEDGE_README = `# Conocimiento de YouTube
+
+Un archivo por vídeo en \`videos/<tema>/<fecha>-<titulo>.md\`: metadatos, mi nota, resumen, puntos clave y transcripción completa con marcas de tiempo.
+
+## Para una IA (Claude, ChatGPT, Gemini…)
+
+Empieza leyendo \`index.json\` (título, canal, tema, etiquetas, resumen y ruta de cada vídeo) y abre los \`.md\` que interesen.
+La sección **Mi nota** explica por qué se guardó cada vídeo y qué se quiere conseguir con él.
+`;

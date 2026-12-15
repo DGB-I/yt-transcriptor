@@ -1,4 +1,4 @@
-import { DEFAULTS, PROMPT, SCHEMA } from './config.js';
+import { DEFAULTS, PROMPT, SCHEMA, KNOWLEDGE_README } from './config.js';
 
 // ---------- utilidades ----------
 const $ = s => document.querySelector(s);
@@ -57,6 +57,7 @@ async function loadIndex() {
 async function addToIndex(entry) {
   for (let i = 0; i < 3; i++) {             // reintenta si otro dispositivo escribió a la vez
     const { idx, sha } = await loadIndex();
+    if (!sha && !(await getFile('README.md'))) await putFile('README.md', KNOWLEDGE_README, 'README del repo de conocimiento');
     idx.videos = idx.videos.filter(v => v.path !== entry.path);
     idx.videos.unshift(entry);
     try { await putFile('index.json', JSON.stringify(idx, null, 2) + '\n', `índice: ${entry.title}`, sha); localStorage.setItem('ytk-index', JSON.stringify(idx)); return; }
