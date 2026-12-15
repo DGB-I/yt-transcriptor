@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<title>YT Conocimiento</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>YT Conocimiento</h1></header>
+
+<main>
+  <!-- GUARDAR -->
+  <section id="v-save" class="view">
+    <label>Enlace del vídeo
+      <input id="url" type="url" inputmode="url" placeholder="https://youtu.be/…">
+    </label>
+    <div id="preview" class="preview hidden"></div>
+    <label>Tema (carpeta)
+      <input id="topic" list="topics" placeholder="p. ej. davinci-resolve" autocomplete="off">
+      <datalist id="topics"></datalist>
+    </label>
+    <label>Tu nota (opcional): por qué lo guardas o qué quieres sacar de él
+      <textarea id="note" rows="3" placeholder="Quiero entender cómo funciona el plugin para hacer el mío…"></textarea>
+    </label>
+    <button id="btn-save" class="primary">Transcribir y guardar</button>
+    <p id="status" class="status"></p>
+  </section>
+
+  <!-- BIBLIOTECA -->
+  <section id="v-lib" class="view hidden">
+    <input id="q" type="search" placeholder="Buscar por título, canal, etiqueta, tema…">
+    <div id="list"></div>
+  </section>
+
+  <!-- DETALLE -->
+  <section id="v-doc" class="view hidden">
+    <button id="btn-back" class="ghost">← Biblioteca</button>
+    <div class="row">
+      <a id="doc-gh" class="ghost btn" target="_blank" rel="noopener">Ver en GitHub</a>
+      <button id="doc-copy" class="ghost">Copiar ruta para Claude</button>
+    </div>
+    <article id="doc"></article>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="v-set" class="view hidden">
+    <p class="hint">Se guardan solo en este dispositivo. Hay que rellenarlos una vez en cada navegador (móvil y ordenador).</p>
+    <label>Clave de Gemini <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">conseguir</a>
+      <input id="s-gemini" type="password" autocomplete="off">
+    </label>
+    <label>Modelo de Gemini
+      <input id="s-model" autocomplete="off">
+    </label>
+    <label>Token de GitHub <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crear</a>
+      <input id="s-gh" type="password" autocomplete="off">
+    </label>
+    <label>Repositorio (usuario/repo)
+      <input id="s-repo" autocomplete="off">
+    </label>
+    <label>Rama
+      <input id="s-branch" autocomplete="off">
+    </label>
+    <button id="btn-set" class="primary">Guardar ajustes</button>
+    <p id="set-status" class="status"></p>
+  </section>
+</main>
+
+<nav>
+  <button data-v="save" class="on">＋ Guardar</button>
+  <button data-v="lib">☰ Biblioteca</button>
+  <button data-v="set">⚙ Ajustes</button>
+</nav>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
