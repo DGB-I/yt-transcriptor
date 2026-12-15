@@ -147,6 +147,10 @@ async function updatePreview() {
   box.innerHTML = `<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt=""><div><b>${esc(m.title || 'Vídeo de YouTube')}</b><span>${esc(m.author_name || '')}</span></div>`;
 }
 $('#url').addEventListener('input', updatePreview);
+$('#btn-paste').onclick = async () => {
+  try { $('#url').value = (await navigator.clipboard.readText()).trim(); updatePreview(); $('#topic').focus(); }
+  catch { status($('#status'), 'No puedo leer el portapapeles: mantén pulsado el campo y pega.', 'err'); }
+};
 
 function fillTopics() {
   const idx = JSON.parse(localStorage.getItem('ytk-index') || '{"videos":[]}');
