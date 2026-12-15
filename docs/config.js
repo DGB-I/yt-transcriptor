@@ -1,9 +1,20 @@
 // Todo lo que es fácil querer cambiar está aquí: modelo, carpetas, y el prompt.
 export const DEFAULTS = {
-  model: 'gemini-3.8-flash',
+  // El más barato que transcribe bien. Con una clave SIN facturación (gratis) el coste es 0 €.
+  model: 'gemini-2.5-flash-lite',
   repo: 'DGB-I/yt-conocimiento',
   branch: 'main',
   folder: 'videos',
+};
+
+// Para ahorrar: Gemini "escucha" el audio entero pero solo mira 1 fotograma cada 20 s.
+export const VIDEO_FPS = 0.05;
+
+// Precios en $ por millón de tokens (pago por uso), solo para mostrar el coste estimado de cada vídeo.
+export const PRICES = {
+  'gemini-2.5-flash-lite': { video: 0.10, audio: 0.30, out: 0.40 },
+  'gemini-3.1-flash-lite': { video: 0.25, audio: 0.50, out: 1.50 },
+  'gemini-2.5-flash': { video: 0.30, audio: 1.00, out: 2.50 },
 };
 
 export const PROMPT = `Eres un asistente que convierte vídeos de YouTube en material de estudio.
