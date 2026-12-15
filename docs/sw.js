@@ -1,5 +1,5 @@
 // Caché mínima del "esqueleto" de la app para que sea instalable y abra rápido.
-const CACHE = 'ytk-v1';
+const CACHE = 'ytk-v3';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

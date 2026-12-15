@@ -1,4 +1,4 @@
-import { DEFAULTS, PROMPT, SCHEMA, KNOWLEDGE_README } from './config.js';
+import { DEFAULTS, PROMPT, SCHEMA, KNOWLEDGE_README, VIDEO_FPS, PRICES } from './config.js';
 
 // ---------- utilidades ----------
 const $ = s => document.querySelector(s);
@@ -23,6 +23,8 @@ function videoId(input) {
 
 // ---------- ajustes ----------
 const cfg = () => ({ ...DEFAULTS, ...JSON.parse(localStorage.getItem('ytk') || '{}') });
+// Migración: quien guardó los ajustes con el modelo caro antiguo pasa al barato.
+(() => { const s = JSON.parse(localStorage.getItem('ytk') || '{}'); if (s.model === 'gemini-3.8-flash') { delete s.model; localStorage.setItem('ytk', JSON.stringify(s)); } })();
 const ready = () => { const c = cfg(); return c.gemini && c.gh && c.repo; };
 
 // ---------- GitHub ----------
@@ -80,7 +82,7 @@ async function gemini(url) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.gemini },
     body: JSON.stringify({
-      contents: [{ parts: [{ file_data: { file_uri: url } }, { text: PROMPT }] }],
+      contents: [{ parts: [{ fileData: { fileUri: url }, videoMetadata: { fps: VIDEO_FPS } }, { text: PROMPT }] }],
       generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, mediaResolution: 'MEDIA_RESOLUTION_LOW' },
     }),
   });
@@ -90,7 +92,18 @@ async function gemini(url) {
   if (cand?.finishReason === 'MAX_TOKENS') throw new Error('El vídeo es demasiado largo para una sola pasada.');
   const text = (cand?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
   if (!text) throw new Error(`Gemini no devolvió texto (${cand?.finishReason || j.promptFeedback?.blockReason || 'sin motivo'}).`);
-  return JSON.parse(text);
+  return { ...JSON.parse(text), cost: estimateCost(c.model, j.usageMetadata) };
+}
+
+// Coste aproximado si la clave tiene facturación; con clave gratuita es 0.
+function estimateCost(model, u) {
+  const p = PRICES[model];
+  if (!p || !u) return '';
+  const tok = m => (u.promptTokensDetails || []).filter(d => d.modality === m).reduce((a, d) => a + d.tokenCount, 0);
+  const audio = tok('AUDIO'), rest = (u.promptTokenCount || 0) - audio;
+  const out = (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);
+  const usd = (audio * p.audio + rest * p.video + out * p.out) / 1e6;
+  return `${Math.round((u.totalTokenCount || 0) / 1000)}k tokens ≈ ${usd.toFixed(3)} $ (0 $ con clave gratuita)`;
 }
 
 function buildMarkdown({ id, url, topic, note, meta, ai }) {
@@ -147,6 +160,10 @@ async function updatePreview() {
   box.innerHTML = `<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt=""><div><b>${esc(m.title || 'Vídeo de YouTube')}</b><span>${esc(m.author_name || '')}</span></div>`;
 }
 $('#url').addEventListener('input', updatePreview);
+$('#btn-paste').onclick = async () => {
+  try { $('#url').value = (await navigator.clipboard.readText()).trim(); updatePreview(); $('#topic').focus(); }
+  catch { status($('#status'), 'No puedo leer el portapapeles: mantén pulsado el campo y pega.', 'err'); }
+};
 
 function fillTopics() {
   const idx = JSON.parse(localStorage.getItem('ytk-index') || '{"videos":[]}');
@@ -178,7 +195,7 @@ $('#btn-save').onclick = async () => {
     await putFile(path, buildMarkdown({ id, url, topic, note: $('#note').value.trim(), meta, ai }), `vídeo: ${title}`, existing?.sha);
     await addToIndex({ title, channel: meta.author_name || ai.channel || '', url, video_id: id, topic, saved: today(), tags: ai.tags || [], summary: ai.summary, path });
 
-    status(st, `✓ Guardado en ${path}`, 'ok');
+    status(st, `✓ Guardado en ${path}${ai.cost ? `\nCoste: ${ai.cost}` : ''}`, 'ok');
     $('#url').value = ''; $('#note').value = ''; $('#preview').classList.add('hidden');
     fillTopics();
   } catch (e) {
@@ -242,7 +259,7 @@ const FIELDS = { gemini: '#s-gemini', model: '#s-model', gh: '#s-gh', repo: '#s-
 function fillSettings() { const c = cfg(); for (const [k, s] of Object.entries(FIELDS)) $(s).value = c[k] || ''; }
 $('#btn-set').onclick = async () => {
   const c = {};
-  for (const [k, s] of Object.entries(FIELDS)) { const v = $(s).value.trim(); if (v) c[k] = v; }
+  for (const [k, s] of Object.entries(FIELDS)) { const v = $(s).value.trim(); if (v && v !== DEFAULTS[k]) c[k] = v; }
   localStorage.setItem('ytk', JSON.stringify(c));
   const st = $('#set-status');
   status(st, 'Comprobando acceso a GitHub…');
