@@ -24,7 +24,7 @@ function videoId(input) {
 // ---------- ajustes ----------
 const cfg = () => ({ ...DEFAULTS, ...JSON.parse(localStorage.getItem('ytk') || '{}') });
 // Migración: quien guardó los ajustes con el modelo caro antiguo pasa al barato.
-(() => { const s = JSON.parse(localStorage.getItem('ytk') || '{}'); if (s.model === 'gemini-3.8-flash') { delete s.model; localStorage.setItem('ytk', JSON.stringify(s)); } })();
+(() => { const s = JSON.parse(localStorage.getItem('ytk') || '{}'); if (['gemini-3.8-flash', 'gemini-2.5-flash-lite'].includes(s.model)) { delete s.model; localStorage.setItem('ytk', JSON.stringify(s)); } })();
 const ready = () => { const c = cfg(); return c.gemini && c.gh && c.repo; };
 
 // ---------- GitHub ----------
@@ -87,7 +87,7 @@ async function gemini(url) {
     }),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`Gemini ${r.status}: ${j.error?.message || r.statusText}`);
+  if (!r.ok) throw new Error(`Gemini ${r.status}: ${j.error?.message || r.statusText}${r.status === 404 ? '\nPrueba otro modelo en Ajustes (p. ej. gemini-3.1-flash-lite).' : ''}`);
   const cand = j.candidates?.[0];
   if (cand?.finishReason === 'MAX_TOKENS') throw new Error('El vídeo es demasiado largo para una sola pasada.');
   const text = (cand?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');

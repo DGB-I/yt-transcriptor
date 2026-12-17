@@ -1,7 +1,7 @@
 // Todo lo que es fácil querer cambiar está aquí: modelo, carpetas, y el prompt.
 export const DEFAULTS = {
   // El más barato que transcribe bien. Con una clave SIN facturación (gratis) el coste es 0 €.
-  model: 'gemini-2.5-flash-lite',
+  model: 'gemini-3.5-flash-lite',
   repo: 'DGB-I/yt-conocimiento',
   branch: 'main',
   folder: 'videos',
@@ -12,6 +12,7 @@ export const VIDEO_FPS = 0.05;
 
 // Precios en $ por millón de tokens (pago por uso), solo para mostrar el coste estimado de cada vídeo.
 export const PRICES = {
+  'gemini-3.5-flash-lite': { video: 0.30, audio: 0.30, out: 2.50 },  // audio: aproximado
   'gemini-2.5-flash-lite': { video: 0.10, audio: 0.30, out: 0.40 },
   'gemini-3.1-flash-lite': { video: 0.25, audio: 0.50, out: 1.50 },
   'gemini-2.5-flash': { video: 0.30, audio: 1.00, out: 2.50 },
