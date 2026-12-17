@@ -76,7 +76,7 @@ async function oembed(url) {
   return {};
 }
 
-async function gemini(url) {
+async function gemini(url, retried) {
   const c = cfg();
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${c.model}:generateContent`, {
     method: 'POST',
@@ -87,6 +87,13 @@ async function gemini(url) {
     }),
   });
   const j = await r.json().catch(() => ({}));
+  // Si Google retira el modelo y sugiere otro, cambiar a ese solo y reintentar una vez.
+  const sug = r.status === 404 && !retried && (j.error?.message || '').match(/use models\/(gemini-[\w.-]+)/);
+  if (sug) {
+    const s = JSON.parse(localStorage.getItem('ytk') || '{}');
+    s.model = sug[1]; localStorage.setItem('ytk', JSON.stringify(s));
+    return gemini(url, true);
+  }
   if (!r.ok) throw new Error(`Gemini ${r.status}: ${j.error?.message || r.statusText}${r.status === 404 ? '\nPrueba otro modelo en Ajustes (p. ej. gemini-3.1-flash-lite).' : ''}`);
   const cand = j.candidates?.[0];
   if (cand?.finishReason === 'MAX_TOKENS') throw new Error('El vídeo es demasiado largo para una sola pasada.');
